@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0b0a12">
+<meta name="description" content="Открытка — бесплатная мини-студия открыток для Telegram: фото, музыка, голос, анимация. Экспорт в GIF и видео.">
+<title>Открытка — мини-студия</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Comfortaa:wght@500;700&family=Inter:wght@400;600;800&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">✦</span>
+      <span class="brand-text">
+        <strong>Открытка</strong>
+        <small>мини-студия</small>
+      </span>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btnPlay" title="Пауза / воспроизведение" aria-label="Пауза">
+        <svg class="ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg>
+        <svg class="ico-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5.5v13l11-6.5z"/></svg>
+      </button>
+      <button class="btn primary" id="btnShare">
+        <span>Поделиться</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage-wrap">
+      <div class="stagebar">
+        <div class="chips" id="ratioChips" role="group" aria-label="Формат открытки">
+          <button class="chip" data-ratio="1:1">1:1</button>
+          <button class="chip is-active" data-ratio="4:5">4:5</button>
+          <button class="chip" data-ratio="9:16">9:16</button>
+        </div>
+        <span class="stage-hint" id="stageHint">Перетаскивайте объекты прямо на открытке</span>
+      </div>
+
+      <div class="stage" id="stage">
+        <canvas id="canvas" aria-label="Предпросмотр открытки"></canvas>
+      </div>
+
+      <div class="stage-foot">
+        <button class="ghost-btn" id="btnTemplates">Шаблоны</button>
+        <button class="ghost-btn" id="btnReset">Сбросить</button>
+      </div>
+    </section>
+
+    <section class="editor">
+      <nav class="tabs" id="tabs" role="tablist">
+        <button class="tab is-active" data-tab="bg" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.4"/><path d="m21 15.5-5-5L5 20"/></svg>
+          <span>Фон</span>
+        </button>
+        <button class="tab" data-tab="photo" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.8-3h6.4L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+          <span>Фото</span>
+        </button>
+        <button class="tab" data-tab="text" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13M8.5 19h7"/></svg>
+          <span>Текст</span>
+        </button>
+        <button class="tab" data-tab="stickers" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0"/><circle cx="9" cy="9.5" r=".9" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r=".9" fill="currentColor" stroke="none"/></svg>
+          <span>Стикеры</span>
+        </button>
+        <button class="tab" data-tab="sound" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.4"/><circle cx="16.5" cy="16" r="2.4"/></svg>
+          <span>Звук</span>
+        </button>
+        <button class="tab" data-tab="anim" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3.5M12 17.5V21M3 12h3.5M17.5 12H21M5.6 5.6l2.5 2.5M15.9 15.9l2.5 2.5M18.4 5.6l-2.5 2.5M8.1 15.9l-2.5 2.5"/></svg>
+          <span>Анимация</span>
+        </button>
+      </nav>
+
+      <div class="panels" id="panels">
+
+        <!-- ФОН -->
+        <div class="panel is-active" data-panel="bg">
+          <div class="panel-head">
+            <h2>Фон</h2>
+            <span class="muted">градиент, цвет или своё фото</span>
+          </div>
+
+          <div class="grad-grid" id="gradGrid">
+            <button class="grad" data-c1="#ff9a9e" data-c2="#fecfef" data-angle="135" style="--a:#ff9a9e;--b:#fecfef" title="Закат"></button>
+            <button class="grad" data-c1="#0f0c29" data-c2="#6a3093" data-angle="160" style="--a:#0f0c29;--b:#6a3093" title="Ночь"></button>
+            <button class="grad" data-c1="#a8edea" data-c2="#fed6e3" data-angle="120" style="--a:#a8edea;--b:#fed6e3" title="Мята"></button>
+            <button class="grad" data-c1="#89f7fe" data-c2="#66a6ff" data-angle="140" style="--a:#89f7fe;--b:#66a6ff" title="Небо"></button>
+            <button class="grad" data-c1="#ffecd2" data-c2="#fcb69f" data-angle="120" style="--a:#ffecd2;--b:#fcb69f" title="Персик"></button>
+            <button class="grad" data-c1="#e0c3fc" data-c2="#8ec5fc" data-angle="160" style="--a:#e0c3fc;--b:#8ec5fc" title="Лаванда"></button>
+            <button class="grad" data-c1="#d4fc79" data-c2="#96e6a1" data-angle="130" style="--a:#d4fc79;--b:#96e6a1" title="Изумруд"></button>
+            <button class="grad" data-c1="#f6d365" data-c2="#fda085" data-angle="120" style="--a:#f6d365;--b:#fda085" title="Золото"></button>
+            <button class="grad" data-c1="#ff758c" data-c2="#ff7eb3" data-angle="150" style="--a:#ff758c;--b:#ff7eb3" title="Вишня"></button>
+            <button class="grad" data-c1="#1a103c" data-c2="#5b3d91" data-angle="150" style="--a:#1a103c;--b:#5b3d91" title="Космос"></button>
+            <button class="grad" data-c1="#fdfbfb" data-c2="#ebedee" data-angle="135" style="--a:#fdfbfb;--b:#ebedee" title="Бумага"></button>
+            <button class="grad" data-c1="#232526" data-c2="#414345" data-angle="140" style="--a:#232526;--b:#414345" title="Уголь"></button>
+          </div>
+
+          <div class="row">
+            <label class="field">
+              <span>Цвет 1</span>
+              <input type="color" id="bgC1" value="#2b1055">
+            </label>
+            <label class="field">
+              <span>Цвет 2</span>
+              <input type="color" id="bgC2" value="#ff7eb3">
+            </label>
+            <label class="field grow">
+              <span>Угол <b id="bgAngleVal">135°</b></span>
+              <input type="range" id="bgAngle" min="0" max="360" value="135">
+            </label>
+          </div>
+
+          <div class="row">
+            <button class="btn soft grow" id="btnBgPhoto">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.8-3h6.4L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg>
+              Фото на фон
+            </button>
+            <button class="btn ghost" id="btnBgClear">Убрать</button>
+          </div>
+
+          <div class="row" id="bgImageOpts" hidden>
+            <label class="field grow">
+              <span>Затемнение <b id="bgDimVal">15%</b></span>
+              <input type="range" id="bgDim" min="0" max="80" value="15">
+            </label>
+            <label class="field grow">
+              <span>Размытие <b id="bgBlurVal">0</b></span>
+              <input type="range" id="bgBlur" min="0" max="20" value="0">
+            </label>
+          </div>
+
+          <div class="section-title">Шаблоны</div>
+          <div class="templates" id="templates">
+            <button class="template" data-template="birthday">
+              <span class="tpl-emoji">🎂</span><span>День рождения</span>
+            </button>
+            <button class="template" data-template="love">
+              <span class="tpl-emoji">💌</span><span>Любовь</span>
+            </button>
+            <button class="template" data-template="thanks">
+              <span class="tpl-emoji">🤍</span><span>Спасибо</span>
+            </button>
+            <button class="template" data-template="newyear">
+              <span class="tpl-emoji">❄️</span><span>Новый год</span>
+            </button>
+            <button class="template" data-template="justbecause">
+              <span class="tpl-emoji">🌷</span><span>Просто так</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ФОТО -->
+        <div class="panel" data-panel="photo">
+          <div class="panel-head">
+            <h2>Фото</h2>
+            <span class="muted">JPG, PNG, WEBP, GIF, HEIC*</span>
+          </div>
+
+          <button class="dropzone" id="btnPhoto">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+            <strong>Загрузить фото</strong>
+            <small>или перетащите файл на открытку</small>
+          </button>
+
+          <div id="photoEditor" hidden>
+            <div class="row">
+              <div class="segmented" id="shapeSeg" role="group" aria-label="Форма фото">
+                <button data-shape="rounded" class="is-active">Прямоуг.</button>
+                <button data-shape="circle">Круг</button>
+                <button data-shape="arch">Арка</button>
+              </div>
+            </div>
+
+            <label class="field">
+              <span>Размер <b id="photoScaleVal">100%</b></span>
+              <input type="range" id="photoScale" min="40" max="200" value="100">
+            </label>
+            <label class="field">
+              <span>Поворот <b id="photoRotVal">0°</b></span>
+              <input type="range" id="photoRot" min="-30" max="30" value="0">
+            </label>
+            <div class="row">
+              <label class="switch"><input type="checkbox" id="photoKen" checked><span></span>Плавное приближение</label>
+              <label class="switch"><input type="checkbox" id="photoFrame" checked><span></span>Белая рамка</label>
+            </div>
+            <button class="btn ghost danger" id="btnPhotoRemove">Удалить фото</button>
+          </div>
+        </div>
+
+        <!-- ТЕКСТ -->
+        <div class="panel" data-panel="text">
+          <div class="panel-head">
+            <h2>Текст</h2>
+            <span class="muted">перетащите надпись на открытке</span>
+          </div>
+
+          <div class="text-list" id="textList"></div>
+          <button class="btn soft" id="btnAddText">+ Добавить надпись</button>
+
+          <div id="textEditor" hidden>
+            <textarea id="textInput" rows="2" maxlength="120" placeholder="Ваша надпись"></textarea>
+            <div class="row">
+              <label class="field grow">
+                <span>Шрифт</span>
+                <select id="textFont">
+                  <option value="serif">Элегантный</option>
+                  <option value="sans">Современный</option>
+                  <option value="hand">Рукописный</option>
+                  <option value="round">Округлый</option>
+                  <option value="mono">Моно</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Цвет</span>
+                <input type="color" id="textColor" value="#ffffff">
+              </label>
+            </div>
+            <label class="field">
+              <span>Размер <b id="textSizeVal">84</b></span>
+              <input type="range" id="textSize" min="28" max="150" value="84">
+            </label>
+            <div class="row">
+              <label class="field grow">
+                <span>Появление</span>
+                <select id="textAnim">
+                  <option value="pop">Всплытие</option>
+                  <option value="fade">Плавно</option>
+                  <option value="up">Снизу вверх</option>
+                  <option value="type">Печатная машинка</option>
+                  <option value="none">Без анимации</option>
+                </select>
+              </label>
+              <label class="switch"><input type="checkbox" id="textBold" checked><span></span>Жирный</label>
+            </div>
+            <button class="btn ghost danger" id="btnTextRemove">Удалить надпись</button>
+          </div>
+        </div>
+
+        <!-- СТИКЕРЫ -->
+        <div class="panel" data-panel="stickers">
+          <div class="panel-head">
+            <h2>Стикеры</h2>
+            <span class="muted">нажмите, чтобы добавить</span>
+          </div>
+          <div class="emoji-grid" id="emojiGrid"></div>
+          <div id="stickerEditor" hidden>
+            <label class="field">
+              <span>Размер <b id="stickerSizeVal">90</b></span>
+              <input type="range" id="stickerSize" min="24" max="220" value="90">
+            </label>
+            <label class="field">
+              <span>Поворот <b id="stickerRotVal">0°</b></span>
+              <input type="range" id="stickerRot" min="-45" max="45" value="0">
+            </label>
+            <button class="btn ghost danger" id="btnStickerRemove">Удалить стикер</button>
+          </div>
+        </div>
+
+        <!-- ЗВУК -->
+        <div class="panel" data-panel="sound">
+          <div class="panel-head">
+            <h2>Звук</h2>
+            <span class="muted">мелодия, музыка или голос</span>
+          </div>
+
+          <div class="melody-list" id="melodyList">
+            <button class="melody" data-melody="tender"><span>🌸</span><b>Нежность</b><small>мягкие колокольчики</small></button>
+            <button class="melody" data-melody="party"><span>🎉</span><b>Праздник</b><small>радостный мотив</small></button>
+            <button class="melody" data-melody="magic"><span>✨</span><b>Волшебство</b><small>звёздная россыпь</small></button>
+            <button class="melody" data-melody="calm"><span>🌙</span><b>Тёплый вечер</b><small>спокойные аккорды</small></button>
+          </div>
+
+          <div class="row">
+            <button class="btn soft grow" id="btnAudioFile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.4"/><circle cx="16.5" cy="16" r="2.4"/></svg>
+              Своя музыка
+            </button>
+            <button class="btn soft grow" id="btnRecord">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>
+              <span id="recordLabel">Записать голос</span>
+            </button>
+          </div>
+
+          <div class="sound-status" id="soundStatus">Звук не выбран</div>
+          <canvas class="wave" id="wave" width="600" height="96" hidden></canvas>
+
+          <div id="soundControls" hidden>
+            <label class="field">
+              <span>Громкость <b id="soundGainVal">80%</b></span>
+              <input type="range" id="soundGain" min="0" max="100" value="80">
+            </label>
+            <div class="row">
+              <label class="switch"><input type="checkbox" id="soundLoop" checked><span></span>Зациклить</label>
+              <button class="btn ghost danger" id="btnSoundRemove">Убрать звук</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- АНИМАЦИЯ -->
+        <div class="panel" data-panel="anim">
+          <div class="panel-head">
+            <h2>Анимация</h2>
+            <span class="muted">частицы и длительность</span>
+          </div>
+
+          <div class="particle-grid" id="particleGrid">
+            <button class="particle" data-particles="none"><span>∅</span>Нет</button>
+            <button class="particle" data-particles="hearts"><span>♥</span>Сердца</button>
+            <button class="particle" data-particles="stars"><span>★</span>Звёзды</button>
+            <button class="particle" data-particles="snow"><span>❄</span>Снег</button>
+            <button class="particle" data-particles="confetti"><span>▦</span>Конфетти</button>
+            <button class="particle" data-particles="bubbles"><span>○</span>Пузыри</button>
+            <button class="particle" data-particles="sparkles"><span>✦</span>Искры</button>
+            <button class="particle" data-particles="petals"><span>❀</span>Лепестки</button>
+          </div>
+
+          <label class="field">
+            <span>Плотность <b id="densityVal">26</b></span>
+            <input type="range" id="density" min="4" max="70" value="26">
+          </label>
+
+          <div class="section-title">Длительность</div>
+          <div class="chips" id="durationChips">
+            <button class="chip" data-duration="3">3 сек</button>
+            <button class="chip is-active" data-duration="4">4 сек</button>
+            <button class="chip" data-duration="5">5 сек</button>
+            <button class="chip" data-duration="6">6 сек</button>
+          </div>
+
+          <div class="row">
+            <label class="switch"><input type="checkbox" id="animGlow" checked><span></span>Свечение фона</label>
+            <label class="switch"><input type="checkbox" id="animBg" checked><span></span>Движение фона</label>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+</div>
+
+<input type="file" id="photoFile" accept="image/*" hidden>
+<input type="file" id="bgFile" accept="image/*" hidden>
+<input type="file" id="audioFile" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,.flac,.opus,.webm" hidden>
+
+<!-- МОДАЛКА ЭКСПОРТА -->
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet-grab"></div>
+    <button class="sheet-close" id="modalClose" aria-label="Закрыть">×</button>
+
+    <div id="exportPick">
+      <h2 id="modalTitle">Отправить открытку</h2>
+      <p class="muted">Бесплатно, без водяных знаков и регистрации</p>
+
+      <button class="export-option" data-format="gif">
+        <span class="ex-ico">🎞️</span>
+        <span class="ex-text"><b>GIF-анимация</b><small>Универсально: Telegram, WhatsApp, VK, iMessage</small></span>
+        <span class="ex-arrow">→</span>
+      </button>
+      <button class="export-option" data-format="video">
+        <span class="ex-ico">🎬</span>
+        <span class="ex-text"><b>Видео со звуком</b><small>MP4 / WebM — музыка и голос внутри</small></span>
+        <span class="ex-arrow">→</span>
+      </button>
+      <button class="export-option" data-format="png">
+        <span class="ex-ico">🖼️</span>
+        <span class="ex-text"><b>Картинка PNG</b><small>Один кадр в высоком качестве</small></span>
+        <span class="ex-arrow">→</span>
+      </button>
+
+      <p class="fineprint">GIF не умеет звук — для музыки выберите видео. После сборки открытку можно сразу отправить в Telegram или другой мессенджер через меню «Поделиться».</p>
+    </div>
+
+    <div id="exportProgress" hidden>
+      <h2>Собираем открытку…</h2>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <p class="muted" id="progressText">Готовим кадры</p>
+    </div>
+
+    <div id="exportResult" hidden>
+      <h2>Готово! 🎉</h2>
+      <div class="result-preview" id="resultPreview"></div>
+      <p class="muted" id="resultMeta"></p>
+      <div class="share-actions">
+        <button class="btn primary share-btn" id="btnShareTg">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 3.5 2.8 10.9l5.6 2.2 2.1 6.2 3.3-4.6 5.9 3.6 1.8-14.8z"/><path d="m8.4 13.1 9.4-7.7-6.8 8.4"/></svg>
+          <span>Отправить в Telegram</span>
+        </button>
+        <button class="btn soft share-btn" id="btnNativeShare">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.3 9 9 0 0 1-3.8-.8L3 21l1.9-4.7A8 8 0 0 1 4 11.5 8.4 8.4 0 0 1 12.5 3 8.4 8.4 0 0 1 21 11.5z"/></svg>
+          <span>Другие мессенджеры</span>
+        </button>
+      </div>
+      <div class="row">
+        <button class="btn ghost grow" id="btnDownload">Скачать файл</button>
+      </div>
+      <p class="fineprint" id="shareHint">В Telegram файл можно отправить из галереи или через «Поделиться».</p>
+      <button class="btn ghost" id="btnAgain">Сделать ещё</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="js/gif.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
